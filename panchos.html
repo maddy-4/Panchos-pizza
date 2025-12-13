@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pancho's Pizza</title>
+    <!-- Icono del navegador -->
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3132/3132693.png" />
+    
+    <!-- Tailwind CSS (Estilos) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuentes Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons (Iconos) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Configuración de Colores de la Marca -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                brown: '#5F1906',
+                orange: '#E36414',
+                yellow: '#FB8B24',
+                cream: '#F9EFE3',
+                red: '#9A031E',
+                gold: '#FFB703'
+              }
+            },
+            fontFamily: {
+              sans: ['Poppins', 'sans-serif'],
+              display: ['Fredoka', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        /* Estilos personalizados */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Animaciones */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+
+        /* Lógica de "Páginas" */
+        .page-section { display: none; }
+        .page-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.10.1",
+    "lucide-react": "https://esm.sh/lucide-react@^0.561.0"
+  }
+}
+</script>
+</head>
+<body class="bg-brand-cream text-brand-brown antialiased flex flex-col min-h-screen">
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="sticky top-0 z-50 bg-brand-brown text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="navigateTo('home')">
+                    <div class="flex items-center gap-3">
+                        <img src="https://cdn-icons-png.flaticon.com/512/1404/1404945.png" alt="Pancho's Pizza Logo" class="h-14 w-14 filter brightness-0 invert sepia saturate-50 hue-rotate-[340deg] drop-shadow-lg" />
+                        <div class="flex flex-col leading-none justify-center">
+                            <span class="font-display font-bold text-3xl text-brand-cream tracking-wide lowercase pt-1" style="text-shadow: 2px 2px 0px #E36414">pancho's</span>
+                            <span class="font-sans font-bold text-[10px] tracking-[0.4em] text-brand-yellow text-center uppercase -mt-1">PIZZA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menú Escritorio -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <button onclick="navigateTo('home')" class="nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 text-brand-cream hover:bg-brand-red hover:text-white" data-target="home">Inicio</button>
+                        <button onclick="navigateTo('about')" class="nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 text-brand-cream hover:bg-brand-red hover:text-white" data-target="about">Nosotros</button>
+                        <button onclick="navigateTo('menu')" class="nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 text-brand-cream hover:bg-brand-red hover:text-white" data-target="menu">Catálogo</button>
+                        <button onclick="navigateTo('tracking')" class="nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 text-brand-cream hover:bg-brand-red hover:text-white" data-target="tracking">Seguimiento</button>
+                        <button onclick="navigateTo('reviews')" class="nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 text-brand-cream hover:bg-brand-red hover:text-white" data-target="reviews">Calificar</button>
+                        <button onclick="navigateTo('contact')" class="nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 text-brand-cream hover:bg-brand-red hover:text-white" data-target="contact">Contacto</button>
+                    </div>
+                </div>
+
+                <!-- Icono Carrito -->
+                <div class="hidden md:block">
+                    <button class="p-2 rounded-full hover:bg-brand-orange transition-colors relative group">
+                        <i data-lucide="shopping-cart" class="h-6 w-6 text-brand-cream group-hover:text-white"></i>
+                        <span class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-brand-brown transform translate-x-1/4 -translate-y-1/4 bg-brand-yellow rounded-full border-2 border-brand-brown">3</span>
+                    </button>
+                </div>
+
+                <!-- Botón Menú Móvil -->
+                <div class="-mr-2 flex md:hidden">
+                    <button onclick="toggleMobileMenu()" class="inline-flex items-center justify-center p-2 rounded-md text-brand-cream hover:text-white hover:bg-brand-orange focus:outline-none">
+                        <i data-lucide="menu" id="menu-icon" class="block h-6 w-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-brown border-t border-brand-red">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-brand-cream hover:bg-brand-red hover:text-white">Inicio</button>
+                <button onclick="navigateTo('about'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-brand-cream hover:bg-brand-red hover:text-white">Nosotros</button>
+                <button onclick="navigateTo('menu'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-brand-cream hover:bg-brand-red hover:text-white">Catálogo</button>
+                <button onclick="navigateTo('tracking'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-brand-cream hover:bg-brand-red hover:text-white">Seguimiento</button>
+                <button onclick="navigateTo('reviews'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-brand-cream hover:bg-brand-red hover:text-white">Calificar</button>
+                <button onclick="navigateTo('contact'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-brand-cream hover:bg-brand-red hover:text-white">Contacto</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow">
+
+        <!-- ================= PÁGINA: INICIO ================= -->
+        <div id="home" class="page-section active flex flex-col gap-12 pb-12">
+            <!-- Hero -->
+            <section class="relative h-[500px] w-full bg-brand-brown overflow-hidden">
+                <div class="absolute inset-0 bg-black/40 z-10"></div>
+                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover" />
+                <div class="relative z-20 h-full flex flex-col justify-center items-center text-center px-4">
+                    <span class="text-brand-yellow font-display text-2xl mb-2 animate-bounce">12-11/2025 | 10:00-22:00</span>
+                    <h1 class="font-display text-6xl md:text-8xl font-bold text-white mb-4 drop-shadow-lg">SABOR <br/> <span class="text-brand-orange">AUTÉNTICO</span></h1>
+                    <p class="text-gray-200 max-w-2xl mb-8 text-lg">Toppings de calidad. Pedido rápido y entrega caliente.</p>
+                    <button onclick="navigateTo('menu')" class="bg-brand-orange text-white text-xl font-bold py-3 px-8 rounded-full hover:bg-brand-yellow hover:text-brand-brown transition-transform hover:scale-105 shadow-xl border-2 border-transparent hover:border-brand-brown">¡RESERVA AHORA!</button>
+                </div>
+            </section>
+
+            <!-- Destacados -->
+            <section class="max-w-7xl mx-auto px-4 w-full">
+                <div class="text-center mb-10">
+                    <h2 class="font-display text-3xl md:text-4xl font-bold text-brand-brown uppercase">Productos Destacados</h2>
+                    <div class="h-1 w-24 bg-brand-orange mx-auto mt-2"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Pizza 1 -->
+                    <div class="group relative overflow-hidden rounded-2xl shadow-lg cursor-pointer">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500&auto=format&fit=crop" class="w-full h-64 object-cover transform group-hover:scale-110 transition-transform duration-500" />
+                        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent z-20">
+                            <h3 class="text-white font-display text-xl font-bold">Pizza Hawaiana</h3>
+                            <div class="flex items-center text-brand-yellow mt-1"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                        </div>
+                    </div>
+                    <!-- Pizza 2 -->
+                    <div class="group relative overflow-hidden rounded-2xl shadow-lg cursor-pointer">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500&auto=format&fit=crop" class="w-full h-64 object-cover transform group-hover:scale-110 transition-transform duration-500" />
+                        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent z-20">
+                            <h3 class="text-white font-display text-xl font-bold">Pizza Carnívora</h3>
+                            <div class="flex items-center text-brand-yellow mt-1"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                        </div>
+                    </div>
+                    <!-- Pizza 3 -->
+                    <div class="group relative overflow-hidden rounded-2xl shadow-lg cursor-pointer">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&auto=format&fit=crop" class="w-full h-64 object-cover transform group-hover:scale-110 transition-transform duration-500" />
+                        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent z-20">
+                            <h3 class="text-white font-display text-xl font-bold">Pizza de Queso</h3>
+                            <div class="flex items-center text-brand-yellow mt-1"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Promociones -->
+            <section class="max-w-7xl mx-auto px-4 w-full mb-12">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-brand-yellow/20 border-2 border-brand-orange rounded-xl p-6 flex flex-col md:flex-row items-center gap-6 relative overflow-hidden group hover:bg-brand-yellow/30 transition-colors">
+                        <div class="absolute -right-10 -top-10 bg-brand-red text-white w-32 h-32 flex items-end justify-center pb-4 transform rotate-45 font-bold z-10 shadow-lg">OFERTA</div>
+                        <img src="https://images.unsplash.com/photo-1593560708920-63878415c72e?w=500&auto=format&fit=crop" class="w-full md:w-1/2 h-48 object-cover rounded-lg shadow-md" />
+                        <div class="flex-1 text-center md:text-left">
+                            <h3 class="font-display text-2xl font-bold text-brand-brown mb-2">¡PIZZA FAMILIAR!</h3>
+                            <p class="text-gray-700 text-sm mb-4">De hasta 5 ingredientes. Ideal para compartir.</p>
+                            <button class="bg-brand-brown text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-brand-orange transition-colors">PEDIR PACK</button>
+                        </div>
+                    </div>
+                    <div class="bg-brand-red/10 border-2 border-brand-red rounded-xl p-6 flex flex-col md:flex-row items-center gap-6 group hover:bg-brand-red/20 transition-colors">
+                        <div class="flex-1 text-center md:text-right order-2 md:order-1">
+                            <h3 class="font-display text-2xl font-bold text-brand-red mb-2">LAS MEJORES PIZZAS</h3>
+                            <p class="text-gray-700 text-sm mb-4">2x1 en pizzas medianas todos los martes.</p>
+                            <div class="inline-block bg-brand-red text-white px-3 py-1 rounded font-bold text-xs uppercase tracking-widest mb-3">2x1 MARTES</div>
+                            <br/>
+                            <button onclick="navigateTo('menu')" class="text-brand-red font-bold hover:underline inline-flex items-center gap-1">Ver Menú <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=500&auto=format&fit=crop" class="w-full md:w-1/2 h-48 object-cover rounded-lg shadow-md order-1 md:order-2" />
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= PÁGINA: NOSOTROS ================= -->
+        <div id="about" class="page-section flex flex-col gap-16 pb-16">
+            <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 text-center">
+                <h2 class="font-display text-5xl md:text-6xl font-bold text-brand-brown mb-8 relative inline-block">HISTORIA <span class="text-brand-orange">BREVE</span><div class="absolute -bottom-2 left-0 right-0 h-2 bg-brand-yellow rounded-full"></div></h2>
+                <div class="prose prose-xl text-gray-700 leading-relaxed mx-auto bg-white p-10 rounded-3xl shadow-xl border-2 border-brand-cream/50">
+                    <p class="mb-6">Inició en 2019 con un pequeño local. Hoy, tras seis años de dedicación, han logrado consolidarse ofreciendo un ambiente acogedor.</p>
+                    <p class="font-medium text-brand-brown text-lg italic">"Cada pizza que horneamos cuenta una historia de tradición."</p>
+                </div>
+            </section>
+            <section class="bg-brand-brown py-16 overflow-hidden relative">
+                <div class="absolute top-0 left-0 w-full h-10 bg-gradient-to-b from-brand-cream to-transparent opacity-5"></div>
+                <div class="max-w-7xl mx-auto px-4 mb-8 flex justify-between items-end">
+                    <h3 class="font-display text-3xl font-bold text-brand-yellow tracking-wide">NUESTROS CLÁSICOS</h3>
+                    <span class="text-white text-sm flex items-center gap-1 opacity-80 animate-pulse">Desliza <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                </div>
+                <div class="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-8 px-4 md:px-12 scrollbar-hide">
+                    <div class="snap-center shrink-0 w-72 h-72 md:w-96 md:h-96 relative rounded-2xl overflow-hidden shadow-2xl border-4 border-brand-orange/30 transform transition-transform hover:scale-105 duration-300 group">
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-6 left-6"><span class="text-brand-yellow font-bold text-sm tracking-wider uppercase mb-1 block">Recomendado</span><span class="text-white font-display font-bold text-2xl drop-shadow-md">Especialidad #1</span></div>
+                    </div>
+                    <div class="snap-center shrink-0 w-72 h-72 md:w-96 md:h-96 relative rounded-2xl overflow-hidden shadow-2xl border-4 border-brand-orange/30 transform transition-transform hover:scale-105 duration-300 group">
+                        <img src="https://images.unsplash.com/photo-1594007654729-407eedc4be65?w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-6 left-6"><span class="text-brand-yellow font-bold text-sm tracking-wider uppercase mb-1 block">Recomendado</span><span class="text-white font-display font-bold text-2xl drop-shadow-md">Especialidad #2</span></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= PÁGINA: CATÁLOGO ================= -->
+        <div id="menu" class="page-section max-w-7xl mx-auto px-4 py-8">
+            <div class="text-center mb-10"><h1 class="font-display text-4xl font-bold text-brand-brown mb-2">PRODUCTOS</h1><div class="h-1 w-20 bg-brand-orange mx-auto"></div></div>
+            <div class="flex flex-wrap justify-center gap-4 mb-12" id="category-filters"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8" id="product-grid"></div>
+        </div>
+
+        <!-- ================= PÁGINA: SEGUIMIENTO ================= -->
+        <div id="tracking" class="page-section max-w-3xl mx-auto px-4 py-12">
+            <div class="text-center mb-10">
+                <h2 class="font-display text-3xl font-bold text-brand-brown uppercase mb-4">Rastrea tu Pedido</h2>
+                <form onsubmit="handleTrackingSearch(event)" class="flex max-w-md mx-auto relative mb-8">
+                    <input id="order-input" type="text" placeholder="Nº Pedido (ej: 1234)" class="w-full pl-6 pr-14 py-3 rounded-full border-2 border-brand-orange focus:outline-none focus:border-brand-brown shadow-md" />
+                    <button type="submit" class="absolute right-1 top-1 bottom-1 bg-brand-orange text-white p-2 rounded-full hover:bg-brand-brown transition-colors"><i data-lucide="search" class="w-5 h-5"></i></button>
+                </form>
+                <div id="timer-display" class="animate-fade-in hidden">
+                    <p class="text-brand-brown font-bold mb-2 uppercase text-sm tracking-widest">Tiempo Estimado</p>
+                    <div class="inline-block border-4 border-brand-orange rounded-lg px-8 py-4 bg-white shadow-xl"><span class="font-mono text-5xl font-bold text-brand-brown tracking-wider">35 : 00</span></div>
+                </div>
+            </div>
+            <div id="tracking-loading" class="text-center py-12 hidden"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-orange mx-auto mb-4"></div><p class="text-brand-brown font-bold animate-pulse">Buscando pedido...</p></div>
+            <div id="tracking-result" class="bg-white p-8 rounded-2xl shadow-xl border border-gray-100 mb-8 animate-fade-in-up hidden">
+                <h3 class="font-display text-2xl font-bold text-center text-brand-brown mb-8 uppercase">Estado: <span id="tracking-status-text" class="text-brand-orange">En Camino</span></h3>
+                <div class="relative mb-8">
+                    <div class="absolute left-8 top-8 bottom-8 w-1 bg-gray-200 md:left-10 z-0"></div>
+                    <div id="tracking-line" class="absolute left-8 top-8 w-1 bg-brand-orange md:left-10 z-0 transition-all duration-1000" style="height: 0%"></div>
+                    <div class="space-y-8 relative z-10" id="tracking-steps"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PÁGINA: CALIFICAR ================= -->
+        <div id="reviews" class="page-section max-w-4xl mx-auto px-4 py-12">
+            <div id="review-success" class="max-w-2xl mx-auto px-4 py-20 text-center animate-fade-in hidden">
+                <div class="w-24 h-24 bg-green-100 text-brand-orange rounded-full flex items-center justify-center mx-auto mb-6"><i data-lucide="thumbs-up" class="w-12 h-12"></i></div>
+                <h2 class="font-display text-4xl font-bold text-brand-brown mb-4">¡Gracias!</h2>
+                <button onclick="resetReviewForm()" class="mt-8 text-brand-orange font-bold underline">Calificar otro</button>
+            </div>
+            <div id="review-form-container">
+                <div class="text-center mb-10"><h1 class="font-display text-4xl font-bold text-brand-brown uppercase">Califica tu Pedido</h1></div>
+                <div class="bg-white rounded-3xl shadow-xl overflow-hidden border-t-8 border-brand-yellow p-8 md:p-12">
+                    <div class="flex flex-col items-center mb-10">
+                        <span class="text-brand-brown font-bold uppercase tracking-widest mb-4">Satisfacción General</span>
+                        <div class="flex justify-center gap-3" id="main-rating-stars"></div>
+                        <span id="rating-text" class="mt-2 text-brand-orange font-medium h-6"></span>
+                    </div>
+                    <form onsubmit="submitReview(event)" class="space-y-8">
+                        <div class="space-y-2"><label class="block text-brand-brown font-bold uppercase text-sm">Comentarios</label><textarea class="w-full bg-brand-cream border-2 border-transparent focus:border-brand-orange rounded-xl p-4 text-brand-brown outline-none resize-none" rows="4"></textarea></div>
+                        <button type="submit" class="w-full bg-brand-orange text-white font-bold py-4 rounded-xl hover:bg-brand-brown transition-all shadow-lg flex items-center justify-center gap-2">ENVIAR CALIFICACIÓN <i data-lucide="send" class="w-5 h-5"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PÁGINA: CONTACTO ================= -->
+        <div id="contact" class="page-section max-w-6xl mx-auto px-4 py-12">
+            <div class="text-center mb-12"><h1 class="font-display text-4xl font-bold text-brand-brown">CONTÁCTANOS</h1></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 bg-white rounded-3xl shadow-xl overflow-hidden">
+                <div class="bg-brand-brown p-10 text-white flex flex-col justify-between relative overflow-hidden">
+                    <div class="relative z-10 space-y-8">
+                        <div><h3 class="font-display text-2xl font-bold text-brand-yellow mb-6">Información</h3><div class="space-y-6"><p>+591 76501174</p><p>Av. Evadidos del Paraguay</p><p>panchos@gmail.com</p></div></div>
+                    </div>
+                    <div class="absolute -bottom-20 -right-20 w-64 h-64 bg-brand-orange/20 rounded-full blur-3xl"></div>
+                </div>
+                <div class="p-10">
+                    <form class="space-y-6">
+                        <input type="text" placeholder="Nombre" class="w-full bg-brand-cream p-3 rounded-lg" />
+                        <textarea rows="4" placeholder="Mensaje" class="w-full bg-brand-cream p-3 rounded-lg"></textarea>
+                        <button type="button" class="w-full bg-brand-orange text-white font-bold py-4 rounded-xl">ENVIAR</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-brown text-white pt-10 pb-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div><h3 class="font-display text-2xl font-bold text-brand-yellow mb-4">Pancho's Pizza</h3><p class="text-gray-300">Sabor auténtico y tradición en cada rebanada.</p></div>
+                <div><h4 class="font-display text-xl font-bold mb-4">Contacto</h4><p class="text-gray-300">+591 76501174</p><p class="text-gray-300">La Paz, Bolivia</p></div>
+                <div><h4 class="font-display text-xl font-bold mb-4">Horarios</h4><p class="text-brand-yellow font-bold text-lg">12:00 PM - 10:00 PM</p></div>
+            </div>
+            <div class="border-t border-brand-red mt-10 pt-6 text-center text-sm text-gray-400"><p>Copyright © Pancho's Pizza 2025.</p></div>
+        </div>
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // --- Navegación ---
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-section').forEach(el => { el.classList.remove('active'); el.style.display = 'none'; });
+            const target = document.getElementById(pageId);
+            if(target) { target.style.display = 'block'; setTimeout(() => target.classList.add('active'), 10); }
+            window.scrollTo(0,0);
+        }
+        function toggleMobileMenu() { const menu = document.getElementById('mobile-menu'); menu.classList.toggle('hidden'); }
+
+        // --- Menú y Productos ---
+        const products = [
+            { id: 1, name: 'Pizza de Tocino', description: 'Tocineta crujiente, queso derretido.', price: 85, category: 'Clásicas', image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500' },
+            { id: 2, name: 'Pizza Española', description: 'Tomate fresco, jamón serrano, aceitunas.', price: 90, category: 'Clásicas', image: 'https://images.unsplash.com/photo-1593560708920-63878415c72e?w=500' },
+            { id: 3, name: 'Pizza Hawaiana', description: 'Piña dulce, jamón, extra queso.', price: 80, category: 'Clásicas', image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500' },
+            { id: 4, name: 'Super Meat', description: 'Carne, pepperoni, salchicha.', price: 110, category: 'Especiales', image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500' },
+            { id: 5, name: 'Veggie Delight', description: 'Pimientos, cebolla, champiñones.', price: 85, category: 'Especiales', image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500' },
+            { id: 6, name: 'Combo Familiar', description: '2 Pizzas grandes + Soda.', price: 180, category: 'Combos', image: 'https://images.unsplash.com/photo-1566843972142-a7fcb70de55a?w=500' },
+            { id: 7, name: 'Coca Cola 2L', description: 'Refresco original.', price: 15, category: 'Bebidas', image: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500' },
+        ];
+        const quantities = {};
+        let activeCategory = 'Todas';
+
+        function renderMenu() {
+            const categories = ['Todas', 'Clásicas', 'Especiales', 'Combos', 'Bebidas'];
+            document.getElementById('category-filters').innerHTML = categories.map(cat => `<button onclick="setCategory('${cat}')" class="px-6 py-2 rounded-full font-bold transition-all ${activeCategory === cat ? 'bg-brand-brown text-brand-yellow shadow-lg scale-105' : 'bg-white text-gray-600 hover:bg-brand-orange hover:text-white'}">${cat.toUpperCase()}</button>`).join('');
+            const filtered = activeCategory === 'Todas' ? products : products.filter(p => p.category === activeCategory);
+            document.getElementById('product-grid').innerHTML = filtered.map(p => {
+                const qty = quantities[p.id] || 1;
+                return `<div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col md:flex-row border border-brand-cream"><div class="w-full md:w-2/5 h-48 md:h-auto"><img src="${p.image}" class="w-full h-full object-cover"/></div><div class="p-6 flex-1 flex flex-col justify-between"><div><h3 class="font-display text-xl font-bold text-brand-brown">${p.name}</h3><span class="bg-brand-yellow text-brand-brown text-sm font-bold px-2 py-1 rounded">Bs. ${p.price}</span><p class="text-gray-600 text-sm mt-2">${p.description}</p></div><div class="mt-4 flex justify-between items-center"><div class="flex items-center border rounded-lg"><button onclick="updateQty(${p.id}, -1)" class="px-3 py-1 bg-gray-100">-</button><span class="px-3 font-bold">${qty}</span><button onclick="updateQty(${p.id}, 1)" class="px-3 py-1 bg-gray-100">+</button></div><button class="bg-brand-orange text-white px-3 py-2 rounded-lg text-xs font-bold">AGREGAR</button></div></div></div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+        function setCategory(cat) { activeCategory = cat; renderMenu(); }
+        function updateQty(id, delta) { quantities[id] = Math.max(1, (quantities[id] || 1) + delta); renderMenu(); }
+
+        // --- Rastreo ---
+        function handleTrackingSearch(e) {
+            e.preventDefault(); const val = document.getElementById('order-input').value; if(!val) return;
+            document.getElementById('tracking-loading').classList.remove('hidden'); document.getElementById('tracking-result').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('tracking-loading').classList.add('hidden');
+                updateTrackingUI(val === '1234' ? 4 : 3);
+            }, 1500);
+        }
+        function updateTrackingUI(status) {
+            document.getElementById('tracking-result').classList.remove('hidden');
+            if(status < 4) document.getElementById('timer-display').classList.remove('hidden');
+            document.getElementById('tracking-status-text').innerText = status === 4 ? 'Entregado' : 'En Camino';
+            document.getElementById('tracking-line').style.height = `${((status - 1) / 3) * 100}%`;
+            const steps = [{icon:'check-circle',t:'Confirmado'},{icon:'chef-hat',t:'Preparando'},{icon:'truck',t:'En Camino'},{icon:'map-pin',t:'Entregado'}];
+            document.getElementById('tracking-steps').innerHTML = steps.map((s,i) => {
+                const active = status >= i+1; const current = status === i+1;
+                return `<div class="flex items-center gap-6 ${active?'opacity-100':'opacity-40'}"><div class="w-16 h-16 rounded-full flex items-center justify-center border-4 border-white shadow-lg ${active?'bg-brand-orange text-white':'bg-gray-200'}"><i data-lucide="${s.icon}" class="w-7 h-7"></i></div><div class="font-bold uppercase text-brand-brown">${s.t}</div></div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // --- Calificación ---
+        let currentRating = 0;
+        function renderStars() {
+            document.getElementById('main-rating-stars').innerHTML = [1,2,3,4,5].map(i => `<button onclick="currentRating=${i};renderStars()" class="focus:outline-none"><i data-lucide="star" class="w-12 h-12 ${i<=currentRating?'fill-brand-yellow text-brand-yellow':'fill-gray-100 text-gray-300'}"></i></button>`).join('');
+            lucide.createIcons();
+        }
+        function submitReview(e) { e.preventDefault(); document.getElementById('review-form-container').classList.add('hidden'); document.getElementById('review-success').classList.remove('hidden'); }
+        function resetReviewForm() { currentRating=0; renderStars(); document.getElementById('review-form-container').classList.remove('hidden'); document.getElementById('review-success').classList.add('hidden'); }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => { renderMenu(); renderStars(); navigateTo('home'); lucide.createIcons(); });
+    </script>
+</body>
+</html>
