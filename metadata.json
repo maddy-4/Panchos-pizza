@@ -1,7 +1,0 @@
-{
-  "name": "Pancho's Pizza",
-  "description": "Sitio web de gestión de pedidos y entregas para Pizzería Pancho's Pizza con seguimiento en tiempo real y menú interactivo.",
-  "requestFramePermissions": [
-    "geolocation"
-  ]
-}
